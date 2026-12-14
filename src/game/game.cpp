@@ -1,8 +1,5 @@
 #include "game.hpp"
 //#include <memory>
-// DEBVUG
-#include <iostream>
-// end of DEBVUG
 #include "SDL.h"
 #include "SDL_timer.h"
 #include "../logger/logger.hpp"
@@ -16,6 +13,8 @@
 
 #include "../Systems/MovementSystem.hpp"
 #include "../Systems/RenderSystem.hpp"
+#include "SDL_video.h"
+#include <stdio.h>
 
 #include <memory>
 
@@ -32,8 +31,8 @@ Game::Game(int argc, char * argv[]) {
   windowWidth = 800;
   windowHeight = 600;
 
-  registry = std::make_unique<Registry>();
-  assetStore = std::make_unique<AssetStore>();
+  m_registry = std::make_unique<Registry>();
+  m_assetStore = std::make_unique<AssetStore>();
 }
 
 Game::~Game() {}
@@ -58,7 +57,9 @@ bool Game::initialize() {
       SDL_WINDOWPOS_CENTERED,
       windowWidth,
       windowHeight,
-      SDL_WINDOW_BORDERLESS);
+      SDL_WINDOW_SHOWN
+      /*| SDL_WINDOW_ALLOW_HIGHDPI*/
+      /*| SDL_WINDOW_BORDERLESS*/);
 
   if (!m_window) {
     Logger::Error("error creating window");
@@ -72,35 +73,28 @@ bool Game::initialize() {
 
   Logger::Log("Load assets");
   // add assets to the asset store
-  assetStore->addTexture(m_renderer, "tank-image", "./assets/images/tank-panther-right.png");
-  assetStore->addTexture(m_renderer, "truck-image", "./assets/images/truck-ford-right.png");
-
+  m_assetStore->addTexture(m_renderer, "tank-image", "./assets/images/tank-panther-right.png");
+  m_assetStore->addTexture(m_renderer, "truck-image", "./assets/images/truck-ford-right.png");
 
   Logger::Log("Create systems");
   // add systems
-  registry->addSystem<MovementSystem>();
-  registry->addSystem<RenderSystem>(m_renderer);
+  m_registry->addSystem<MovementSystem>();
+  m_registry->addSystem<RenderSystem>(m_renderer);
 
   Logger::Log("Create entities");
-  Entity aTank = registry->createEntity();
-  aTank.addComponent<SpriteComponent>("truck-image", 10, 10);
+  Entity aTruck = m_registry->createEntity();
+  aTruck.addComponent<SpriteComponent>("truck-image", 32, 32, 0, 0);
+  aTruck.addComponent<TransformComponent>(glm::vec2(30.0, 30.0));
+  aTruck.addComponent<RigidBodyComponent>(glm::vec2(10.0, 0.0));
+
+  Entity aTank = m_registry->createEntity();
+  aTank.addComponent<SpriteComponent>("tank-image", 32, 32, 0, 0);
   aTank.addComponent<TransformComponent>(glm::vec2(30.0, 30.0));
-  aTank.addComponent<RigidBodyComponent>(glm::vec2(10.0, 10.0));
+  aTank.addComponent<RigidBodyComponent>(glm::vec2(0.0, 10.0));
 
-  // ResourceManager * resMan = new ResourceManager();
-
-  //std::shared_ptr<TankObject> tankObject = std::make_shared<TankObject>();
-  //m_objects.push_back(tankObject);
-
-  //for (auto ptr : m_objects) {
-  //  ptr->initialize(resMan, m_renderer);
-  //}
-
-  // delete resMan;
-
-#ifndef FAKE_FULLSCREEN
-  SDL_SetWindowFullscreen(m_window, SDL_WINDOW_FULLSCREEN);
-#endif
+//#ifndef FAKE_FULLSCREEN
+//  SDL_SetWindowFullscreen(m_window, SDL_WINDOW_FULLSCREEN);
+//#endif
 
   return true;
 }
@@ -123,38 +117,41 @@ void Game::dispose() {
 
 void Game::processEvents() {
   SDL_Event evt;
-  SDL_PollEvent(&evt);
-  switch (evt.type) {
-    case SDL_QUIT: break;
-    case SDL_KEYDOWN:
-       if (evt.key.keysym.sym == SDLK_ESCAPE) {
-         this->isRunning = false;
-       }
-     break;
-    default: break;
+  bool isQuit = false;
+  while (SDL_PollEvent(&evt) && !isQuit){
+    switch (evt.type) {
+      case SDL_QUIT: isQuit = true; break;
+      case SDL_KEYDOWN:
+         if (evt.key.keysym.sym == SDLK_ESCAPE) {
+           isRunning = false;
+         }
+       break;
+      default: {
+          char buf[256] = {0};
+          snprintf(buf, sizeof buf, "Unknown event 0x%X", static_cast<int>(evt.type));
+          Logger::Log(buf);
+        }
+        break;
+    }
   }
 }
 
 void Game::update() {
   double deltaTime = (SDL_GetTicks() - millisecsPrevFrame) / 1000.0;
 #ifdef FIXED_FRAME_RATE
-  unsigned int timeToWait = MILLISEC_PER_FRAME - (SDL_GetTicks() - millisecsPrevFrame);
+  unsigned int timeToWait = MILLISEC_PER_FRAME - (SDL_GetTicks() - illisecsPrevFrame);
   if (timeToWait <= MILLISEC_PER_FRAME) {
     SDL_Delay(timeToWait);
   }
 #endif
-  std::cout << "dt: " << deltaTime << std::endl;
-  //for (auto obj : m_objects) {
-  //  obj->update(deltaTime);
-  //}
   millisecsPrevFrame = SDL_GetTicks();
 
   // update systems
-  registry->getSystem<MovementSystem>().update(deltaTime);
+  m_registry->getSystem<MovementSystem>().update(deltaTime);
 
   // update registry (add/remove entities)
   // MUST BE AT THE END!
-  registry->update();
+  m_registry->update();
 }
 
 void Game::render() {
@@ -168,7 +165,7 @@ void Game::render() {
   //for (auto obj : m_objects) {
   //  obj->render(m_renderer);
   //}
-  registry->getSystem<RenderSystem>().render();
+  m_registry->getSystem<RenderSystem>().render(m_assetStore);
 
   SDL_RenderPresent(m_renderer);
 }

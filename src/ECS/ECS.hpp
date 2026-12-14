@@ -202,7 +202,11 @@ void Registry::removeComponent(Entity entity) {
   const auto entityId = entity.getId();
 
   entityComponentSignatures[entityId].set(componentId, false);
-  Logger::Log("component " + std::to_string(componentId) + " was removed from entity " + std::to_string(entityId));
+  {
+    char buf[512] = {0};
+    snprintf(buf, sizeof buf, "Component %d was removed from entity %d", componentId, entityId);
+    Logger::Log(buf);
+  }
 }
 
 
@@ -221,7 +225,11 @@ void Registry::addComponent(Entity entity, CtorArgs&& ...args) {
 
   const auto componentId = Component<T>::getId();
   const auto entityId = entity.getId();
-  Logger::Log("Add component id " + std::to_string(componentId) + " to entity id " + std::to_string(entityId));
+  {
+    char buf[512] = {0};
+    snprintf(buf, sizeof buf, "Add component id %d to entity id %d", componentId, entityId);
+    Logger::Log(buf);
+  }
 
   if (componentPools.size() <= static_cast<size_t>(componentId)) {
     componentPools.resize(componentId + 1, nullptr);

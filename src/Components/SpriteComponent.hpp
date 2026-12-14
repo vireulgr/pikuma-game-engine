@@ -1,17 +1,20 @@
 #ifndef __SPRITE_COMPONENT_HPP__
 #define __SPRITE_COMPONENT_HPP__
 #include <string>
+#include "SDL_rect.h"
 
 struct SpriteComponent {
   std::string assetId;
-  int width;
-  int height;
+  SDL_Rect spriteMapLocation;
   SpriteComponent() = default;
-  SpriteComponent(std::string const & assetId, int _width, int _height)
+  SpriteComponent(std::string const & assetId, int width, int height, int mapLocX = 0, int mapLocY = 0)
     : assetId(assetId)
-    , width(_width)
-    , height(_height)
-  {}
+  {
+    spriteMapLocation.x = mapLocX;
+    spriteMapLocation.y = mapLocY;
+    spriteMapLocation.w = width;
+    spriteMapLocation.h = height;
+  }
 };
 
 #endif

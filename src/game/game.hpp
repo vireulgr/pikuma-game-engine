@@ -23,8 +23,8 @@ protected:
   bool isRunning;
   int millisecsPrevFrame;
 
-  std::unique_ptr<Registry> registry;
-  std::unique_ptr<AssetStore> assetStore;
+  std::unique_ptr<Registry> m_registry;
+  std::unique_ptr<AssetStore> m_assetStore;
 
   SDL_Window * m_window;
   SDL_Renderer * m_renderer;

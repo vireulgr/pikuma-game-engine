@@ -3,6 +3,7 @@
 #include "../ECS/ECS.hpp"
 #include "../Components/TransformComponent.hpp"
 #include "../Components/RigidBodyComponent.hpp"
+//#include <stdio.h>
 
 
 class MovementSystem: public System {
@@ -18,7 +19,10 @@ public:
       //entity.GetComponent<TransformComponent>().Update();
       transform.position.x += rigidBody.velocity.x * dt;
       transform.position.y += rigidBody.velocity.y * dt;
-      Logger::Log("moving entity " + std::to_string(entity.getId()) + "; x:" + std::to_string(transform.position.x) + "; y:" + std::to_string(transform.position.y));
+      //{
+      //  char buf[512] = {0};
+      //  snprintf(buf, sizeof buf, "Moving entity %d; x: %.3f; y: %.3f", entity.getId(), transform.position.x, transform.position.y);
+      //}
     }
   }
 };

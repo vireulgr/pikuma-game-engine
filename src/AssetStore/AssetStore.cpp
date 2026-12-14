@@ -6,10 +6,10 @@
 #include "SDL_surface.h"
 
 AssetStore::AssetStore() {
-  Logger::Log("Asset store ctor called");
+  //Logger::Log("Asset store ctor called");
 }
 AssetStore::~AssetStore() {
-  Logger::Log("Asset store dtor called");
+  //Logger::Log("Asset store dtor called");
   clearAssets();
 }
 

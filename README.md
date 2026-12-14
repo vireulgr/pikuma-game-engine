@@ -32,7 +32,7 @@ index 41ad0ce..f3ab18f 100644
     static __inline__ void __attribute__((__always_inline__, __nodebug__))
 ```
 
-ECS implementation
+## ECS implementation
 1) Component Pool
 - Registry class
 - Pool of components
@@ -73,7 +73,7 @@ ECS implementation
 - system management functions must be templates
 - coding template function definitions
 
-Creating entities & components
+## Creating entities & components
 1) Create our first Entity
 - Add Registry member to Game class
 - In Game::setup add two new entities
@@ -106,7 +106,7 @@ Creating entities & components
 10) A warning about cyclic dependencies
 - discuss tangled project relations
 
-Creating systems
+## Creating systems
 1) Movement system
 - changes in MovementSystem::update
     * add calls to require components
@@ -119,3 +119,14 @@ Creating systems
 - use mentioned parameter to multiply velocity before add result to transform component
 - pass delta time from Game::update to movement system update call
 3) Render system
+
+...
+
+## Managing Assets
+3) Displaying Textures in our Render System
+- SDL_RenderCopyEx to draw texture
+- in Render system::Update pass reference to asset store
+- set source and destination rectangles to draw texture
+- prepare to use sprite map by adding source rect parameters to Sprite component
+- get use of rotation as well
+- remember to change texture size in SpriteComponent ctor call

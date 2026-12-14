@@ -55,6 +55,7 @@ if ($configure) {
             '-DCMAKE_EXPORT_COMPILE_COMMANDS=1', 
             '-DCMAKE_C_COMPILER=clang',
             '-DCMAKE_CXX_COMPILER=clang++',
+            # '-DWINDOW_PREF_WINDOWED=ON', # ???
             "-DCMAKE_MAKE_PROGRAM=$($sysEnv.NinjaBuildPath)")
 
   New-Item -ItemType Directory -Name 'build' -Force | Out-Null

@@ -6,6 +6,8 @@
 #include "SDL_rect.h"
 #include "SDL_render.h"
 
+#include "../AssetStore/AssetStore.hpp"
+
 class RenderSystem : public System {
   SDL_Renderer * renderer = nullptr;
   public:
@@ -17,18 +19,21 @@ class RenderSystem : public System {
       RequireComponent<TransformComponent>();
     }
 
-    void render() {
+    void render(std::unique_ptr<AssetStore> & assetStore) {
       for (auto entity: GetSystemEntities()) {
         TransformComponent& transform = entity.getComponent<TransformComponent>();
         SpriteComponent& sprite = entity.getComponent<SpriteComponent>();
-        SDL_Rect a;
-        a.x = static_cast<int>(transform.position.x);
-        a.y = static_cast<int>(transform.position.y);
-        a.w = sprite.width;
-        a.h = sprite.height;
+        SDL_Rect destinationRect;
+        destinationRect.x = static_cast<int>(transform.position.x);
+        destinationRect.y = static_cast<int>(transform.position.y);
+        destinationRect.w = sprite.spriteMapLocation.w;
+        destinationRect.h = sprite.spriteMapLocation.h;
 
-        SDL_SetRenderDrawColor(renderer, 255, 20, 10, 255);
-        SDL_RenderFillRect(renderer, &a);
+        //SDL_SetRenderDrawColor(renderer, 255, 20, 10, 255);
+        //SDL_RenderFillRect(renderer, &destinationRect);
+        // TODO
+        SDL_Texture * tex = assetStore->getTexture(sprite.assetId);
+        SDL_RenderCopyEx(renderer, tex, &sprite.spriteMapLocation, &destinationRect, transform.rotation, NULL, SDL_FLIP_NONE);
       }
     }
 };
